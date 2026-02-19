@@ -43,7 +43,7 @@ class Car {
   }
 }
 
-const myCar = new Car("Toyota");  // myCar is an INSTANCE of Car
+const myCar = new Car("Toyota"); // myCar is an INSTANCE of Car
 const yourCar = new Car("Honda"); // yourCar is another INSTANCE of Car
 
 //? myCar and yourCar are two separate instances - independent objects.
@@ -69,7 +69,7 @@ console.log(carA.brand); // "Honda" - both carA and carB point to the SAME objec
 //! - { ...original }              → spread operator (shallow copy)
 //! - structuredClone(original)    → deep copy (ES2022, copies nested objects too)
 
-const carC = { ...carA };  // carC is a NEW object (spread copy)
+const carC = { ...carA }; // carC is a NEW object (spread copy)
 carC.brand = "BMW";
 console.log(carA.brand); // "Honda" - carA is NOT affected this time
 
@@ -77,6 +77,71 @@ console.log(carA.brand); // "Honda" - carA is NOT affected this time
 //? - An INSTANCE is like a house built from a blueprint. Each house is independent.
 //? - A REFERENCE is like having two keys to the same house.
 //?   Both keys open the same door - changes inside affect both key holders.
+
+//* Object.assign() - Copying and Merging Objects:
+//? Object.assign() is a static method that copies all enumerable own properties
+//? from one or more source objects to a target object. It returns the target object.
+
+//? Syntax: Object.assign(target, ...sources)
+
+//* Example 1: Shallow Copy (Creating an Independent Object)
+const original = { name: "John", age: 30 };
+const copy = Object.assign({}, original);
+copy.name = "Jane";
+console.log(original.name); // "John" - original is NOT affected
+console.log(copy.name); // "Jane" - only the copy changed
+
+//* Example 2: Merging Multiple Objects
+const defaults = { theme: "light", fontSize: 14 };
+const userPrefs = { fontSize: 18, language: "en" };
+const settings = Object.assign({}, defaults, userPrefs);
+console.log(settings); // { theme: "light", fontSize: 18, language: "en" }
+//? Note: Later sources override earlier ones for the same keys (fontSize: 18 from userPrefs)
+
+//* Example 3: Mutating the Target Object (No Empty Target)
+const target = { a: 1 };
+const source = { b: 2, c: 3 };
+Object.assign(target, source);
+console.log(target); // { a: 1, b: 2, c: 3 } - target is modified directly!
+
+//! IMPORTANT: Object.assign() creates a SHALLOW copy only!
+//! Nested objects are still referenced, not copied independently:
+
+const shallowCopyObj1 = { info: { city: "NYC" } };
+const shallowCopyObj2 = Object.assign({}, shallowCopyObj1);
+shallowCopyObj2.info.city = "LA";
+console.log(shallowCopyObj1.info.city); // "LA" - nested object IS affected!
+//? The nested 'info' object is still shared between shallowCopyObj1 and shallowCopyObj2
+
+//? For deep copying nested objects, use structuredClone() (ES2022):
+const deepCopyObj1 = { info: { city: "NYC" } };
+const deepCopyObj2 = structuredClone(deepCopyObj1);
+deepCopyObj2.info.city = "LA";
+console.log(deepCopyObj1.info.city); // "NYC" - original nested object is safe!
+
+//* Object Creation using Object.create:
+//? Object.create() is a static method that creates a new object using an existing object as the prototype of the newly created object.
+//? It allows you to create objects without having to define a constructor function.
+
+const personPrototype = {
+  name: "John",
+  age: 30,
+  greet() {
+    console.log(
+      "Hello, my name is " +
+        this.name +
+        " and I am " +
+        this.age +
+        " years old.",
+    );
+  },
+};
+
+const person4 = Object.create(personPrototype);
+person4.greet(); // Hello, my name is John and I am 30 years old.
+
+//? here person4 does not copies all of the properties and methods, but inherits them from personPrototype.
+//? this is called "prototypal inheritance". It improves code reusability and performance.
 
 //* ============================================
 //* SECTION 1: THE 'this' KEYWORD
@@ -158,7 +223,8 @@ person1.greet(); // Hello, my name is John Doe
 const person2 = {
   name: "Jane Doe",
   age: 28,
-  greet() { // Shorthand syntax - no colon or function keyword
+  greet() {
+    // Shorthand syntax - no colon or function keyword
     console.log(`Hello, my name is ${this.name}`);
   },
 };
@@ -221,7 +287,7 @@ function createPerson(name, age) {
     celebrateBirthday() {
       this.age++;
       console.log(`Happy Birthday! I am now ${this.age} years old.`);
-    }
+    },
   };
 }
 
@@ -239,11 +305,13 @@ console.log(p2.getDetails()); // My name is Peter Parker and I am 28 years old.
 function createEmployee(name, role, salary) {
   return {
     name,
-    role,  // Shorthand property syntax (ES6)
+    role, // Shorthand property syntax (ES6)
     salary,
     describe() {
-      console.log(`${this.name} works as a ${this.role} earning $${this.salary}/year`);
-    }
+      console.log(
+        `${this.name} works as a ${this.role} earning $${this.salary}/year`,
+      );
+    },
   };
 }
 
@@ -270,7 +338,7 @@ function Person(name, age) {
   //? These properties are instance-specific - each object gets its own copy
   this.name = name;
   this.age = age;
-  
+
   //? Method defined inside constructor - each instance gets its own copy
   //? This uses more memory than prototype methods
   this.getDetails = function () {
@@ -284,7 +352,7 @@ Person.prototype.greet = function () {
   console.log(`Hello, my name is ${this.name}`);
 };
 
-Person.prototype.celebrateBirthday = function() {
+Person.prototype.celebrateBirthday = function () {
   this.age++;
   console.log(`Happy Birthday! ${this.name} is now ${this.age} years old.`);
 };
@@ -454,9 +522,15 @@ function createCounter() {
   let count = 0; // private variable - not accessible from outside
 
   return {
-    increment() { count++; },
-    decrement() { count--; },
-    getCount() { return count; },
+    increment() {
+      count++;
+    },
+    decrement() {
+      count--;
+    },
+    getCount() {
+      return count;
+    },
   };
 }
 
@@ -655,7 +729,7 @@ const vehicles = [
 ];
 
 //? Same method call 'move()' - different behavior for each object
-vehicles.forEach(v => v.move());
+vehicles.forEach((v) => v.move());
 // Toyota is driving on the road. 🚗
 // Yamaha is sailing on water. ⛵
 // Boeing is flying in the sky. ✈️
@@ -669,23 +743,29 @@ vehicles.forEach(v => v.move());
 
 const cat = {
   name: "Whiskers",
-  speak() { console.log(`${this.name} says: Meow! 🐱`); }
+  speak() {
+    console.log(`${this.name} says: Meow! 🐱`);
+  },
 };
 
 const robot = {
   name: "R2D2",
-  speak() { console.log(`${this.name} says: Beep Boop! 🤖`); }
+  speak() {
+    console.log(`${this.name} says: Beep Boop! 🤖`);
+  },
 };
 
 const human = {
   name: "Alice",
-  speak() { console.log(`${this.name} says: Hello! 👋`); }
+  speak() {
+    console.log(`${this.name} says: Hello! 👋`);
+  },
 };
 
 const speakers = [cat, robot, human];
 
 //? None of these share a class, but they all have a speak() method
-speakers.forEach(s => s.speak());
+speakers.forEach((s) => s.speak());
 // Whiskers says: Meow! 🐱
 // R2D2 says: Beep Boop! 🤖
 // Alice says: Hello! 👋
@@ -726,12 +806,12 @@ speakers.forEach(s => s.speak());
 const parent = {
   greet() {
     console.log("Hello from parent!");
-  }
+  },
 };
 
 const child = Object.create(parent);
 child.greet(); // Hello from parent! (inherited from parent)
-child.sayGoodbye = function() {
+child.sayGoodbye = function () {
   console.log("Goodbye!");
 };
 child.sayGoodbye(); // Goodbye!
