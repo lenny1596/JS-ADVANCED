@@ -184,7 +184,7 @@ greet(); // Hello there, my name is undefined
 
 //! Using .call() method:
 const newObj = { name: "Jinny" };
-greet.call(newObj); // Hello there, my name is Jinny
+obj1.greet.call(newObj); // Hello there, my name is Jinny
 //? The .call() method allows you to explicitly set the value of 'this' inside a function.
 //? The first argument is the object to bind 'this' to.
 
@@ -861,3 +861,32 @@ console.log(child.hasOwnProperty("sayGoodbye")); // true (own property)
 
 //! Remember: In JavaScript, almost everything is an object!
 //! Arrays, Functions, Dates, etc. are all objects with prototypes and methods.
+
+//* ============================================
+//TODO: Problems on OOP:
+//* ============================================
+
+//todo: 1. Write a function that simulates a login system. Bind the login function to the systemCred object.
+
+function User(name) {
+  this.name = name;
+}
+
+const systemCred = {
+  username: "kenny",
+  password: "pass123",
+};
+
+User.prototype.login = function (username, password) {
+  if (username === this.username && password === this.password) {
+    console.log("Login Successful!");
+  } else {
+    console.log("Login Failed!");
+  }
+};
+
+const user1 = new User("John Doe");
+const loginFunc = user1.login.bind(systemCred);
+
+loginFunc("kenny", "pass123"); // Output expected: Login Successful!
+loginFunc("wronguser", "wrongpass"); // Output expected: Login Failed!
