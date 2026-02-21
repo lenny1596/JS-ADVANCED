@@ -890,3 +890,65 @@ const loginFunc = user1.login.bind(systemCred);
 
 loginFunc("kenny", "pass123"); // Output expected: Login Successful!
 loginFunc("wronguser", "wrongpass"); // Output expected: Login Failed!
+
+//todo: 2. Write a function that simulates a shipment tracking system.
+
+//Create your constructor funtion with the name Shipment
+function Shipment(id, location, destination, status) {
+  this.id = id;
+  this.location = location;
+  this.destination = destination;
+  this.status = status;
+  this.resources = [];
+}
+//Add the updateStatusAndResources using the object prototype
+Shipment.prototype.updateStatusAndResources = function (status, resources) {
+  this.status = status;
+  this.resources = resources;
+};
+
+//Add the assignResource methods through Object prototype
+Shipment.prototype.assignResources = function (...args) {
+  this.resources.push(...args);
+};
+
+//Create the object literal with tthe name TrackingSystem
+const TrackingSystem = {
+  shipments: [],
+  updateStatus: function (id, status) {
+    const shipment = this.shipments.find((s) => s.id === id);
+    if (shipment) {
+      shipment.status = status;
+    }
+  },
+  viewShipment: function (id) {
+    const shipment = this.shipments.find((s) => s.id === id);
+    if (shipment) {
+      const { id, status, resources, location, destination } = shipment;
+      console.log(`Shipment ID: ${id}`);
+      console.log(`Status: ${status}`);
+      console.log(`Resources: ${resources.join(",")}`);
+      console.log(`Location: ${location}`);
+      console.log(`Destination: ${destination}`);
+    }
+  },
+};
+
+const shipment1 = new Shipment(1, "New York", "London", "In Transit");
+shipment1.updateStatusAndResources("Delayed", ["Package 1", "Package 2"]);
+shipment1.assignResources("Package 3", "Package 4");
+
+const shipment2 = new Shipment(2, "London", "New York", "Delivered");
+shipment2.updateStatusAndResources("Delivered", ["Package 5", "Package 6"]);
+shipment2.assignResources("Package 7", "Package 8");
+
+TrackingSystem.shipments.push(shipment1, shipment2);
+
+TrackingSystem.updateStatus(1, "In Transit"); // Update the status of shipment 1 to "In Transit"
+TrackingSystem.viewShipment(2);
+// View the details of shipment 2:
+// Shipment ID: 2,
+// Status: Delivered,
+// Resources: Package 5,Package 6,
+// Location: London,
+// Destination: New York
