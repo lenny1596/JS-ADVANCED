@@ -1,0 +1,459 @@
+//* ---- ES6 CLASSES IN JAVASCRIPT ---- *//
+
+//? In ES2015 (ES6), classes were introduced as syntactic sugar over constructor functions and prototypes.
+//? They make OOP in JavaScript more familiar to developers coming from classical OOP languages.
+
+//* ============================================
+//* 1. INSTANCE
+//* ============================================
+
+//? An instance is a specific object created from a class or constructor function.
+//? Think of a class as a BLUEPRINT and an instance as the actual THING built from it.
+//? Every time you use the 'new' keyword, you create a new independent instance.
+
+class Car {
+  constructor(brand) {
+    this.brand = brand;
+  }
+}
+
+const myCar = new Car("Toyota"); // myCar is an INSTANCE of Car
+const yourCar = new Car("Honda"); // yourCar is another INSTANCE of Car
+
+//? myCar and yourCar are two separate instances - independent objects.
+//? They share the same blueprint (Car class) but are completely separate in memory.
+
+//* ============================================
+//* 1.1 CLASS LIFECYCLE & EXECUTION CONTEXT
+//* ============================================
+
+//? In JavaScript, classes follow a lifecycle similar to variables declared with 'let' and 'const'.
+//? While they are hoisted, they behave differently than function declarations.
+
+//! 1. Memory Creation Phase (Hoisting):
+//? - During the memory creation phase, the class name is recognized and registered in memory.
+//? - However, UNLIKE function declarations, classes are NOT initialized.
+//? - They enter a TEMPORAL DEAD ZONE (TDZ).
+
+//! 2. Execution Phase:
+//? - The class stays in the TDZ until the JavaScript engine reaches the actual line of code
+//?    where the class is declared.
+//? - Once the declaration is executed, the class is initialized and becomes available for use.
+
+//* Example: Hoisting and TDZ
+try {
+  const myDog = new AnimalInstance("Buddy"); // ReferenceError!
+} catch (e) {
+  console.log(e.name + ": " + e.message); // ReferenceError: Cannot access 'AnimalInstance' before initialization
+}
+
+class AnimalInstance {
+  constructor(name) {
+    this.name = name;
+  }
+}
+
+const myDog = new AnimalInstance("Buddy"); // This works fine now!
+
+//? KEY DIFFERENCES IN HOISTING:
+//? ┌──────────────────────┬──────────────────────────────────┐
+//? │ Feature              │ Behavior                         │
+//? ├──────────────────────┼──────────────────────────────────┤
+//? │ Function Declaration │ Fully hoisted & initialized      │
+//? │ Class Declaration    │ Hoisted but NOT initialized (TDZ)│
+//? │ Var Variables        │ Hoisted & initialized to undefined│
+//? │ Let/Const Variables  │ Hoisted but NOT initialized (TDZ)│
+//? └──────────────────────┴──────────────────────────────────┘
+
+//* ============================================
+//* 2. BASIC CLASS SYNTAX
+//* ============================================
+
+class Animal {
+  // Constructor - called when creating a new instance
+  constructor(name, species) {
+    this.name = name;
+    this.species = species;
+  }
+
+  // Method - automatically added to prototype
+  speak() {
+    console.log(`${this.name} makes a sound.`);
+  }
+
+  // Static method - belongs to class, not instances
+  static getSpeciesInfo() {
+    return "Animals are multicellular, eukaryotic organisms.";
+  }
+}
+
+const dog = new Animal("Buddy", "Dog");
+dog.speak(); // Buddy makes a sound.
+console.log(Animal.getSpeciesInfo()); // Animals are multicellular, eukaryotic organisms.
+
+//* ============================================
+//* 3. CLASS INHERITANCE (extends) & METHOD OVERRIDING
+//* ============================================
+
+class Dog extends Animal {
+  constructor(name, breed) {
+    super(name, "Dog"); // Call parent constructor
+    this.breed = breed;
+  }
+
+  // Override parent method
+  speak() {
+    console.log(`${this.name} barks: Woof! Woof!`);
+  }
+
+  // Additional method
+  fetch() {
+    console.log(`${this.name} fetches the ball!`);
+  }
+}
+
+const buddy = new Dog("Buddy", "Golden Retriever");
+buddy.speak(); // Buddy barks: Woof! Woof!
+buddy.fetch(); // Buddy fetches the ball!
+
+//? The 'super' keyword must be called before accessing 'this' in the constructor.
+
+//* ============================================
+//* 4. GETTERS AND SETTERS
+//* ============================================
+
+class Rectangle {
+  constructor(width, height) {
+    this.width = width;
+    this.height = height;
+  }
+
+  // Getter - accessed like a property
+  get area() {
+    return this.width * this.height;
+  }
+
+  // Setter - used when assigning to property
+  set dimensions({ width, height }) {
+    this.width = width;
+    this.height = height;
+  }
+}
+
+const rect = new Rectangle(10, 5);
+console.log(rect.area); // 50 (accessed as property, not method)
+rect.dimensions = { width: 20, height: 10 };
+console.log(rect.area); // 200
+
+//* ============================================
+//* 5. PRIVATE FIELDS (ES2022) & ENCAPSULATION
+//* ============================================
+
+//? Private fields (#) are the modern, recommended way to achieve encapsulation in classes.
+
+class BankAccount {
+  // Private field - only accessible within class
+  #balance;
+  #accountNumber;
+
+  constructor(accountNumber, initialBalance = 0) {
+    this.#accountNumber = accountNumber;
+    this.#balance = initialBalance;
+  }
+
+  // Public method to access private data
+  getBalance() {
+    return this.#balance;
+  }
+
+  deposit(amount) {
+    if (amount > 0) {
+      this.#balance += amount;
+      console.log(`Deposited $${amount}. New balance: $${this.#balance}`);
+    }
+  }
+
+  withdraw(amount) {
+    if (amount <= this.#balance) {
+      this.#balance -= amount;
+      console.log(`Withdrew $${amount}. New balance: $${this.#balance}`);
+    } else {
+      console.log("Insufficient funds!");
+    }
+  }
+}
+
+const account = new BankAccount("ACC123", 1000);
+account.deposit(500); // Deposited $500. New balance: $1500
+account.withdraw(200); // Withdrew $200. New balance: $1300
+console.log(account.getBalance()); // 1300
+// console.log(account.#balance); // SyntaxError: Private field '#balance' must be declared
+
+//? Encapsulation using Private Fields in Classes (ES2022):
+class UserProfile {
+  #password; // private - cannot be accessed outside the class
+
+  constructor(username, password) {
+    this.username = username; // public
+    this.#password = password; // private
+  }
+
+  // Controlled access via a method
+  checkPassword(input) {
+    return input === this.#password;
+  }
+
+  changePassword(oldPass, newPass) {
+    if (this.checkPassword(oldPass)) {
+      this.#password = newPass;
+      console.log("Password changed successfully.");
+    } else {
+      console.log("Incorrect old password.");
+    }
+  }
+}
+
+const user = new UserProfile("john_doe", "secret123");
+console.log(user.username); // john_doe (public)
+// console.log(user.#password); // SyntaxError - private field
+console.log(user.checkPassword("secret123")); // true
+user.changePassword("secret123", "newPass456"); // Password changed successfully.
+
+//* ============================================
+//* 6. ABSTRACTION WITH CLASSES
+//* ============================================
+
+//? ABSTRACTION means hiding the complex internal implementation details of an object
+//? and exposing only the necessary, simplified interface to the outside world.
+
+//* 6.1 - Abstraction via Methods:
+class CoffeeMachine {
+  // Private internal steps - hidden from the user
+  #heatWater() {
+    console.log("  [internal] Heating water to 95°C...");
+  }
+
+  #grindBeans(type) {
+    console.log(`  [internal] Grinding ${type} beans...`);
+  }
+
+  #brewCoffee() {
+    console.log("  [internal] Brewing coffee...");
+  }
+
+  #pourIntoCup() {
+    console.log("  [internal] Pouring into cup...");
+  }
+
+  // Public interface - simple and clean
+  makeCoffee(type = "Arabica") {
+    console.log(`Making a cup of ${type} coffee...`);
+    this.#heatWater();
+    this.#grindBeans(type);
+    this.#brewCoffee();
+    this.#pourIntoCup();
+    console.log("Your coffee is ready! ☕");
+  }
+}
+
+const machine = new CoffeeMachine();
+machine.makeCoffee("Robusta");
+// Making a cup of Robusta coffee...
+//   [internal] Heating water to 95°C...
+//   [internal] Grinding Robusta beans...
+//   [internal] Brewing coffee...
+//   [internal] Pouring into cup...
+// Your coffee is ready! ☕
+
+//? The user only calls makeCoffee() - all the complex steps are abstracted away.
+//? They cannot call machine.#heatWater() directly - it's hidden.
+
+//* 6.2 - Abstraction via Conceptual Interfaces:
+class Shape {
+  // This acts as an "abstract" base - subclasses must implement area()
+  area() {
+    throw new Error("Method 'area()' must be implemented by subclass.");
+  }
+
+  describe() {
+    console.log(`This shape has an area of ${this.area()}`);
+  }
+}
+
+class Circle extends Shape {
+  constructor(radius) {
+    super();
+    this.radius = radius;
+  }
+
+  area() {
+    return (Math.PI * this.radius ** 2).toFixed(2);
+  }
+}
+
+class Triangle extends Shape {
+  constructor(base, height) {
+    super();
+    this.base = base;
+    this.height = height;
+  }
+
+  area() {
+    return (0.5 * this.base * this.height).toFixed(2);
+  }
+}
+
+const circle = new Circle(7);
+circle.describe(); // This shape has an area of 153.94
+
+const triangle = new Triangle(10, 6);
+triangle.describe(); // This shape has an area of 30.00
+
+//? The describe() method in Shape doesn't know HOW area() is calculated.
+//? It just calls area() and trusts that subclasses will implement it.
+//? This is abstraction - the base class defines WHAT to do, subclasses define HOW.
+
+//* ============================================
+//* 7. POLYMORPHISM WITH CLASSES
+//* ============================================
+
+//? POLYMORPHISM means "many forms". In OOP, it refers to the ability of different objects
+//? to respond to the same method call in their own specific way.
+
+//* 7.1 - Polymorphism via Method Overriding:
+class Vehicle {
+  constructor(brand) {
+    this.brand = brand;
+  }
+
+  move() {
+    console.log(`${this.brand} is moving.`);
+  }
+}
+
+class Car extends Vehicle {
+  move() {
+    console.log(`${this.brand} is driving on the road. 🚗`);
+  }
+}
+
+class Boat extends Vehicle {
+  move() {
+    console.log(`${this.brand} is sailing on water. ⛵`);
+  }
+}
+
+class Airplane extends Vehicle {
+  move() {
+    console.log(`${this.brand} is flying in the sky. ✈️`);
+  }
+}
+
+const vehicles = [
+  new Car("Toyota"),
+  new Boat("Yamaha"),
+  new Airplane("Boeing"),
+];
+
+vehicles.forEach((v) => v.move());
+// Toyota is driving on the road. 🚗
+// Yamaha is sailing on water. ⛵
+// Boeing is flying in the sky. ✈️
+
+//? This is the power of polymorphism - we can treat all objects uniformly
+//? through a common interface, while each behaves in its own way.
+
+//* ============================================
+//* 8. PROTOTYPE CHAIN & CLASS INHERITANCE
+//* ============================================
+
+//? Even ES6 classes use prototypal inheritance under the hood.
+//? 'class' and 'extends' are just cleaner syntax on top of the same prototype mechanism.
+//? The prototype chain looks like this:
+//?   myObject  →  MyClass.prototype  →  Object.prototype  →  null
+
+//* ============================================
+//* 9. OOP BEST PRACTICES (CLASS-RELATED)
+//* ============================================
+
+//? 1. Use classes (ES6+) for cleaner, more readable OOP code
+//? 2. Use private fields (#) for encapsulation
+//? 3. Use getters/setters for controlled property access
+//? 4. Avoid storing methods in constructor - use prototype (or class methods)
+//? 5. Use composition over inheritance when possible
+//? 6. Keep functions small and focused
+//? 7. Use meaningful names for classes, methods, and properties
+
+//* ============================================
+//* 10. CLASS EXPRESSIONS
+//* ============================================
+
+//? Like functions, classes can be defined in two ways: declarations and expressions.
+//? Class expressions allow you to define classes dynamically or pass them as arguments.
+
+//* 10.1 - Anonymous Class Expression:
+const MyClass = class {
+  constructor(name) {
+    this.name = name;
+  }
+  greet() {
+    console.log(`Hello from anonymous class, ${this.name}!`);
+  }
+};
+
+const instance1 = new MyClass("John");
+instance1.greet(); // Hello from anonymous class, John!
+
+//* 10.2 - Named Class Expression:
+const AnotherClass = class NamedClass {
+  constructor(value) {
+    this.value = value;
+  }
+  getValue() {
+    return this.value;
+  }
+};
+
+const instance2 = new AnotherClass(123);
+console.log(instance2.getValue()); // 123
+// console.log(NamedClass.name); // ReferenceError: NamedClass is not defined (outside the class scope)
+console.log(AnotherClass.name); // NamedClass (name property of the variable holding the class)
+
+//? Named class expressions are useful for debugging as the name appears in stack traces.
+//? The name is local to the class body and cannot be used to instantiate the class from outside.
+
+//* 10.3 - Class Expressions in Functions or as Arguments:
+function createClass(ClassName) {
+  return new ClassName("Dynamic");
+}
+
+const dynamicInstance = createClass(class {
+  constructor(name) {
+    this.name = name;
+  }
+  sayName() {
+    console.log(`My name is ${this.name}`);
+  }
+});
+dynamicInstance.sayName(); // My name is Dynamic
+
+//* ============================================
+//* 11. SUMMARY - FACTORY vs CONSTRUCTOR vs CLASS
+//* ============================================
+
+/*
+┌─────────────────┬─────────────────────┬──────────────────┬────────────────┐
+│ Feature         │ Factory Function    │ Constructor      │ ES6 Class      │
+├─────────────────┼─────────────────────┼──────────────────┼────────────────┤
+│ 'new' keyword   │ Not required        │ Required         │ Required       │
+│ 'this' keyword  │ Returns object      │ Bound to new obj │ Bound to new   │
+│ Memory efficiency│ Each obj gets copy │ Prototype shares │ Prototype share│
+│ Inheritance     │ Manual/Object.create│ Prototype chain  │ extends        │
+│ Syntax          │ Regular function    │ Capitalized func │ class keyword  │
+│ Readability     │ Simple              │ Less clear       │ Most clear     │
+└─────────────────┴─────────────────────┴──────────────────┴────────────────┘
+*/
+
+//? Modern JavaScript development primarily uses ES6 classes for OOP patterns,
+//? but understanding factory functions and constructor functions helps
+//? comprehend the evolution of JavaScript and legacy codebases.
