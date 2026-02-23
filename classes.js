@@ -118,6 +118,25 @@ buddy.fetch(); // Buddy fetches the ball!
 
 //? The 'super' keyword must be called before accessing 'this' in the constructor.
 
+//* 3.1 hasOwnProperty():
+//? the hasOwnProperty() is a method that is inherited from Object.prototype.
+//? It checks if the specified property is a direct property of the object.
+//? If it is, it returns true; otherwise, it returns false.
+
+class Square {
+  constructor(side) {
+    this.side = side;
+  }
+
+  area() {
+    return this.side * this.side;
+  }
+}
+
+const square = new Square(5);
+console.log(square.hasOwnProperty("side")); // true (own property)
+console.log(square.hasOwnProperty("area")); // false (inherited from Square.prototype)
+
 //* ============================================
 //* 4. GETTERS AND SETTERS
 //* ============================================
@@ -169,14 +188,18 @@ class BankAccount {
   deposit(amount) {
     if (amount > 0) {
       this.#balance += amount;
-      console.log(`Deposited $${amount}. New balance: $${this.#balance}`);
+      console.log(
+        `Deposited $${amount} to account ${this.#accountNumber}. New balance: $${this.#balance}`,
+      );
     }
   }
 
   withdraw(amount) {
     if (amount <= this.#balance) {
       this.#balance -= amount;
-      console.log(`Withdrew $${amount}. New balance: $${this.#balance}`);
+      console.log(
+        `Withdrew $${amount} from account ${this.#accountNumber}. New balance: $${this.#balance}`,
+      );
     } else {
       console.log("Insufficient funds!");
     }
@@ -427,14 +450,16 @@ function createClass(ClassName) {
   return new ClassName("Dynamic");
 }
 
-const dynamicInstance = createClass(class {
-  constructor(name) {
-    this.name = name;
-  }
-  sayName() {
-    console.log(`My name is ${this.name}`);
-  }
-});
+const dynamicInstance = createClass(
+  class {
+    constructor(name) {
+      this.name = name;
+    }
+    sayName() {
+      console.log(`My name is ${this.name}`);
+    }
+  },
+);
 dynamicInstance.sayName(); // My name is Dynamic
 
 //* ============================================
@@ -457,3 +482,35 @@ dynamicInstance.sayName(); // My name is Dynamic
 //? Modern JavaScript development primarily uses ES6 classes for OOP patterns,
 //? but understanding factory functions and constructor functions helps
 //? comprehend the evolution of JavaScript and legacy codebases.
+
+//TODO: Problems on Classes:
+//todo: 1. Create a class to keep the income and expenses private, and calculate the balance
+
+class ExpenseTracker {
+  //Create your private properites here
+  #expenses = [];
+  #income;
+
+  //Create a constructor function
+  constructor(income) {
+    this.#income = income;
+  }
+
+  //create your private properties to calculate expenses
+  #calculateTotalExpenses() {
+    return this.#expenses.reduce((total, expense) => total + expense.amount, 0);
+  }
+
+  //Create your public properties here
+  addExpense(name, amount, date) {
+    this.#expenses.push({ name, amount, date });
+  }
+
+  calculateBalance() {
+    return this.#income - this.#calculateTotalExpenses();
+  }
+}
+const tracker = new ExpenseTracker(5000);
+tracker.addExpense("Rent", 1000, "2021-10-01");
+tracker.addExpense("Groceries", 500, "2021-10-02");
+console.log(tracker.calculateBalance()); // should output 3500
