@@ -370,6 +370,49 @@ const p4 = new Person("Bruce Wayne", 28);
 console.log(p4.getDetails()); // My name is Bruce Wayne and I am 28 years old.
 p4.greet(); // Hello, my name is Bruce Wayne
 
+//* 4.1 Inheritance with Constructor Functions:
+function Vehicle(type, color, wheels) {
+  this.type = type;
+  this.color = color;
+  this.wheels = wheels;
+}
+
+Vehicle.prototype.getDetails = function () {
+  console.log(
+    `Type: ${this.type}\nColor: ${this.color}\nWheels: ${this.wheels}`,
+  );
+};
+
+function Car(type, color, wheels, brand, model) {
+  // this will inherit the properties from Vehicle
+  Vehicle.call(this, type, color, wheels);
+  // add additional properties belonging to Car
+  this.brand = brand;
+  this.model = model;
+}
+
+// inherit prototype methods from Vehicle.prototype
+Car.prototype = Object.create(Vehicle.prototype);
+// Object.create() overrides the constructor property of Car.prototype.
+// so we need to set the constructor property to point back to the Car constructor.
+Car.prototype.constructor = Car;
+
+Car.prototype.carInfo = function () {
+  console.log(
+    `Type: ${this.type}\nColor: ${this.color}\nWheels: ${this.wheels}\nBrand: ${this.brand}\nModel: ${this.model}`,
+  );
+};
+
+const car1 = new Car("Sedan", "Red", 4, "Toyota", "Camry");
+console.log(car1); // Car { type: 'Sedan', color: 'Red', wheels: 4, brand: 'Toyota', model: 'Camry' }
+car1.getDetails(); // Type: Sedan Color: Red Wheels: 4
+car1.carInfo();
+// Type: Sedan
+// Color: Red
+// Wheels: 4
+// Brand: Toyota
+// Model: Camry
+
 //? Constructor functions can also be used to create multiple different objects with similar properties and methods too.
 //? But there are differences:
 // - the function name is capitalized.
