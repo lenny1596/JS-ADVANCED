@@ -23,6 +23,25 @@ const yourCar = new Car("Honda"); // yourCar is another INSTANCE of Car
 //? myCar and yourCar are two separate instances - independent objects.
 //? They share the same blueprint (Car class) but are completely separate in memory.
 
+//* hasOwnProperty():
+//? the hasOwnProperty() is a method that is inherited from Object.prototype.
+//? It checks if the specified property is a direct property of the object.
+//? If it is, it returns true; otherwise, it returns false.
+
+class Square {
+  constructor(side) {
+    this.side = side;
+  }
+
+  area() {
+    return this.side * this.side;
+  }
+}
+
+const square = new Square(5);
+console.log(square.hasOwnProperty("side")); // true (own property)
+console.log(square.hasOwnProperty("area")); // false (inherited from Square.prototype)
+
 //* ============================================
 //* 1.1 CLASS LIFECYCLE & EXECUTION CONTEXT
 //* ============================================
@@ -118,27 +137,108 @@ buddy.fetch(); // Buddy fetches the ball!
 
 //? The 'super' keyword must be called before accessing 'this' in the constructor.
 
-//* 3.1 hasOwnProperty():
-//? the hasOwnProperty() is a method that is inherited from Object.prototype.
-//? It checks if the specified property is a direct property of the object.
-//? If it is, it returns true; otherwise, it returns false.
+//* ============================================
+//* 4. STATIC MEMBERS
+//* ============================================
 
-class Square {
-  constructor(side) {
-    this.side = side;
+//? STATIC MEMBERS belong to the CLASS itself, not to individual instances.
+//? They are shared across all instances and can be accessed without creating an object.
+
+class Calculator {
+  // Static field - shared by all instances
+  static PI = 3.14159;
+
+  // Static method - can be called without creating an instance
+  static add(a, b) {
+    return a + b;
   }
 
-  area() {
-    return this.side * this.side;
+  static multiply(a, b) {
+    return a * b;
+  }
+
+  // Instance method - requires an instance to call
+  constructor(value = 0) {
+    this.value = value;
+  }
+
+  add(value) {
+    this.value += value;
+    return this;
   }
 }
 
-const square = new Square(5);
-console.log(square.hasOwnProperty("side")); // true (own property)
-console.log(square.hasOwnProperty("area")); // false (inherited from Square.prototype)
+//? STATIC MEMBERS - Accessed directly on the class:
+console.log(Calculator.PI); // 3.14159
+console.log(Calculator.add(5, 3)); // 8
+console.log(Calculator.multiply(4, 6)); // 24
+
+//? INSTANCE MEMBERS - Require creating an object:
+const calc = new Calculator(10);
+console.log(calc.value); // 10
+console.log(calc.add(5).value); // 15
+
+//? You CANNOT access static members through instances:
+// console.log(calc.PI); // undefined
+// console.log(calc.add(2, 3)); // TypeError: calc.add is not a function
+
+//? Use STATIC when:
+//? 1. The method/field doesn't need instance data (no 'this' required)
+//? 2. The functionality is related to the class concept, not specific objects
+//? 3. You want to create utility functions or constants
+
+//* 4.1 - Static members inheritance
+
+class Shape {
+  static count = 0;
+
+  constructor(type) {
+    this.type = type;
+    Shape.count++;
+  }
+
+  static getTotalShapes() {
+    return Shape.count;
+  }
+}
+
+class Circle extends Shape {
+  constructor(radius) {
+    super("Circle");
+    this.radius = radius;
+  }
+
+  // Static method specific to Circle
+  static calculateArea(radius) {
+    return Math.PI * radius * radius;
+  }
+}
+
+class Square extends Shape {
+  constructor(side) {
+    super("Square");
+    this.side = side;
+  }
+
+  // Static method specific to Square
+  static calculateArea(side) {
+    return side * side;
+  }
+}
+
+const circle1 = new Circle(5);
+const circle2 = new Circle(3);
+const square1 = new Square(4);
+
+console.log(Shape.getTotalShapes()); // 3 (all shapes counted)
+console.log(Circle.getTotalShapes()); // 3 (inherited from Shape)
+console.log(Square.getTotalShapes()); // 3 (inherited from Shape)
+
+console.log(Circle.calculateArea(5)); // 78.54 (specific to Circle)
+console.log(Square.calculateArea(4)); // 16 (specific to Square)
 
 //* ============================================
-//* 4. GETTERS AND SETTERS
+//* 5. GETTERS AND SETTERS
 //* ============================================
 
 class Rectangle {
@@ -165,7 +265,7 @@ rect.dimensions = { width: 20, height: 10 };
 console.log(rect.area); // 200
 
 //* ============================================
-//* 5. PRIVATE FIELDS (ES2022) & ENCAPSULATION
+//* 6. PRIVATE FIELDS (ES2022) & ENCAPSULATION
 //* ============================================
 
 //? Private fields (#) are the modern, recommended way to achieve encapsulation in classes.
@@ -243,13 +343,13 @@ console.log(user.checkPassword("secret123")); // true
 user.changePassword("secret123", "newPass456"); // Password changed successfully.
 
 //* ============================================
-//* 6. ABSTRACTION WITH CLASSES
+//* 7. ABSTRACTION WITH CLASSES
 //* ============================================
 
 //? ABSTRACTION means hiding the complex internal implementation details of an object
 //? and exposing only the necessary, simplified interface to the outside world.
 
-//* 6.1 - Abstraction via Methods:
+//* 7.1 - Abstraction via Methods:
 class CoffeeMachine {
   // Private internal steps - hidden from the user
   #heatWater() {
@@ -291,7 +391,7 @@ machine.makeCoffee("Robusta");
 //? The user only calls makeCoffee() - all the complex steps are abstracted away.
 //? They cannot call machine.#heatWater() directly - it's hidden.
 
-//* 6.2 - Abstraction via Conceptual Interfaces:
+//* 7.2 - Abstraction via Conceptual Interfaces:
 class Shape {
   // This acts as an "abstract" base - subclasses must implement area()
   area() {
@@ -337,13 +437,13 @@ triangle.describe(); // This shape has an area of 30.00
 //? This is abstraction - the base class defines WHAT to do, subclasses define HOW.
 
 //* ============================================
-//* 7. POLYMORPHISM WITH CLASSES
+//* 8. POLYMORPHISM WITH CLASSES
 //* ============================================
 
 //? POLYMORPHISM means "many forms". In OOP, it refers to the ability of different objects
 //? to respond to the same method call in their own specific way.
 
-//* 7.1 - Polymorphism via Method Overriding:
+//* 8.1 - Polymorphism via Method Overriding:
 class Vehicle {
   constructor(brand) {
     this.brand = brand;
@@ -387,7 +487,7 @@ vehicles.forEach((v) => v.move());
 //? through a common interface, while each behaves in its own way.
 
 //* ============================================
-//* 8. PROTOTYPE CHAIN & CLASS INHERITANCE
+//* 9. PROTOTYPE CHAIN & CLASS INHERITANCE
 //* ============================================
 
 //? Even ES6 classes use prototypal inheritance under the hood.
@@ -396,7 +496,7 @@ vehicles.forEach((v) => v.move());
 //?   myObject  →  MyClass.prototype  →  Object.prototype  →  null
 
 //* ============================================
-//* 9. OOP BEST PRACTICES (CLASS-RELATED)
+//* 10. OOP BEST PRACTICES (CLASS-RELATED)
 //* ============================================
 
 //? 1. Use classes (ES6+) for cleaner, more readable OOP code
@@ -408,13 +508,13 @@ vehicles.forEach((v) => v.move());
 //? 7. Use meaningful names for classes, methods, and properties
 
 //* ============================================
-//* 10. CLASS EXPRESSIONS
+//* 11. CLASS EXPRESSIONS
 //* ============================================
 
 //? Like functions, classes can be defined in two ways: declarations and expressions.
 //? Class expressions allow you to define classes dynamically or pass them as arguments.
 
-//* 10.1 - Anonymous Class Expression:
+//* 11.1 - Anonymous Class Expression:
 const MyClass = class {
   constructor(name) {
     this.name = name;
@@ -427,7 +527,7 @@ const MyClass = class {
 const instance1 = new MyClass("John");
 instance1.greet(); // Hello from anonymous class, John!
 
-//* 10.2 - Named Class Expression:
+//* 11.2 - Named Class Expression:
 const AnotherClass = class NamedClass {
   constructor(value) {
     this.value = value;
@@ -445,7 +545,7 @@ console.log(AnotherClass.name); // NamedClass (name property of the variable hol
 //? Named class expressions are useful for debugging as the name appears in stack traces.
 //? The name is local to the class body and cannot be used to instantiate the class from outside.
 
-//* 10.3 - Class Expressions in Functions or as Arguments:
+//* 11.3 - Class Expressions in Functions or as Arguments:
 function createClass(ClassName) {
   return new ClassName("Dynamic");
 }
@@ -463,7 +563,7 @@ const dynamicInstance = createClass(
 dynamicInstance.sayName(); // My name is Dynamic
 
 //* ============================================
-//* 11. SUMMARY - FACTORY vs CONSTRUCTOR vs CLASS
+//* 12. SUMMARY - FACTORY vs CONSTRUCTOR vs CLASS
 //* ============================================
 
 /*
@@ -483,7 +583,10 @@ dynamicInstance.sayName(); // My name is Dynamic
 //? but understanding factory functions and constructor functions helps
 //? comprehend the evolution of JavaScript and legacy codebases.
 
-//TODO: Problems on Classes:
+//todo ============================================
+//todo PROBLEMS ON CLASSES
+//todo ============================================
+
 //todo: 1. Create a class to keep the income and expenses private, and calculate the balance
 
 class ExpenseTracker {
