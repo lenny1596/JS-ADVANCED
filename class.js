@@ -807,3 +807,160 @@ console.log(comedyPodcast.getTopic()); // should output 'Comedy'
 console.log(comedyPodcast.getComedian()); // should output 'Karen Kilgariff and Georgia Hardstark'
 
 console.log(comedyPodcast.getRating()); // should output 4.8
+
+//todo: 3. Create a User class that keeps user details and no. of posts and a Post class that inherits the User and keeps post details.
+class User {
+  // private fields
+  #name;
+  #email;
+  #password;
+  #posts = [];
+
+  // constructor
+  constructor(name, email, password) {
+    this.#name = name;
+    this.#email = email;
+    this.#password = password;
+  }
+
+  // getters
+  get name() {
+    return this.#name;
+  }
+
+  get email() {
+    return this.#email;
+  }
+
+  get password() {
+    return this.#password;
+  }
+
+  // setters
+  set name(newName) {
+    this.#name = newName;
+  }
+
+  set email(newEmail) {
+    this.#email = newEmail;
+  }
+
+  set password(newPassword) {
+    this.#password = newPassword;
+  }
+
+  // methods
+  addPost(newPost) {
+    this.#posts.push(newPost);
+  }
+
+  deletePost(post) {
+    this.#posts = this.posts.filter((p) => p !== post);
+  }
+
+  displayPosts() {
+    console.log(`Posts by ${this.name}:`);
+    this.#posts.forEach((post) => {
+      console.log(`- ${post.title}`);
+    });
+  }
+}
+
+//Create your class "Post" here inheritting the User class with all the properties and methods as mentioned
+class Post extends User {
+  // private fields
+  #title;
+  #content;
+  #date;
+  #likeCount = 0;
+
+  // constructor
+  constructor(name, email, password, title, content, date) {
+    super(name, email, password);
+    this.#title = title;
+    this.#content = content;
+    this.#date = date;
+  }
+
+  // getters
+  get title() {
+    return this.#title;
+  }
+
+  get content() {
+    return this.#content;
+  }
+
+  get date() {
+    return this.#date;
+  }
+
+  get likeCount() {
+    return this.#likeCount;
+  }
+
+  // setters
+  set title(newTitle) {
+    this.#title = newTitle;
+  }
+
+  set content(newContent) {
+    this.#content = newContent;
+  }
+
+  set date(newDate) {
+    this.#date = newDate;
+  }
+
+  // methods
+  addLike() {
+    this.#likeCount++;
+  }
+
+  displayDetails() {
+    console.log(`Owner: ${this.name}`);
+    console.log(`Title: ${this.title}`);
+    console.log(`Content: ${this.content}`);
+    console.log(`Date: ${this.date}`);
+    console.log(`Likes: ${this.likeCount}`);
+  }
+}
+
+// Class invocation
+const user1 = new User("John", "john@example.com", "password123");
+const post1 = new Post(
+  "John",
+  "john@example.com",
+  "password123",
+  "My first post",
+  "Lorem ipsum dolor sit amet",
+  "2021-01-01",
+);
+const post2 = new Post(
+  "John",
+  "john@example.com",
+  "password123",
+  "My second post",
+  "Consectetur adipiscing elit",
+  "2021-01-02",
+);
+
+user1.addPost(post1);
+user1.addPost(post2);
+
+post1.addLike();
+post1.addLike();
+
+user1.displayPosts();
+// Output:
+// Posts by John:
+// - My first post
+// - My second post
+
+post1.displayDetails();
+// Output:
+// Owner: John
+// Title: My first post
+// Content: Loremipsum dolor sit amet
+// Date: 2021-01-01
+// Likes: 2
