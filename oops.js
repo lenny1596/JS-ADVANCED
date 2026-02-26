@@ -119,6 +119,22 @@ const deepCopyObj2 = structuredClone(deepCopyObj1);
 deepCopyObj2.info.city = "LA";
 console.log(deepCopyObj1.info.city); // "NYC" - original nested object is safe!
 
+//! But even structuredClone cannot copy methods to a new object:
+const obj3 = { method() {} };
+const obj4 = structuredClone(obj1);
+obj4.method(); // TypeError: obj2.method is not a function
+
+//? because methods are difficult to serialize and clone. But structuredClone can copy nested objects.
+
+//* Deep copy using JSON.stringify() and JSON.parse():
+const deepCopyObj3 = { info: { city: "NYC" } };
+const deepCopyObj4 = JSON.parse(JSON.stringify(deepCopyObj3));
+deepCopyObj4.info.city = "LA";
+console.log(deepCopyObj3.info.city); // "NYC"
+
+//? JSON.stringify() converts an object to a JSON string, and JSON.parse() converts a JSON string back to an object.
+//? this can be used to deep copy objects, but it's less efficient than structuredClone() and also cannot copy methods.
+
 //* Object Creation using Object.create:
 //? Object.create() is a static method that creates a new object using an existing object as the prototype of the newly created object.
 //? It allows you to create objects without having to define a constructor function.
