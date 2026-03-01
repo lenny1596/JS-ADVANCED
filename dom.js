@@ -110,3 +110,24 @@ document.body.appendChild(heading); // adds the heading to the body
 // changeColor(".class"); x2
 // changeColor("#id"); x1
 // changeColor("h1"); x3
+
+//* document.querySelector("selector").remove();
+// - removes the first element in the document that matches the specified CSS selector (e.g., ".class" or "#id") / html element (e.g., "div" or "h1").
+
+//* ============================================
+//* DOM EVENTS
+//* ===========================================
+
+//* EVENT HANDLERS
+
+// const button = document.getElementById("myButton");
+// button.addEventListener("click", function () {
+//   console.log("Button clicked!");
+// });
+
+//? addEventListener() is a method that allows you to add event listeners to elements in the DOM.
+//? The first argument is the event type (e.g., "click"), and the second argument is the event handler function.
+//? The second argument is a function that should not be invoked there i.e., using (). Leave the ().
+//? The event handler function should only be called when the event occurs e.g., when click is triggered.
+//? The second argument could be a normal function or an arrow function or you can define the function elsewhere and use the function name as the second argument.
+//? Most used event listeners are: click, mouseover, mouseout, keydown, keyup, change, submit, etc.
