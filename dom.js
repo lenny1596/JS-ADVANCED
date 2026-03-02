@@ -94,22 +94,25 @@ document.body.appendChild(heading); // adds the heading to the body
 //* removeAttribute("attribute")
 // - removes the attribute from the element.
 
-// const element = document.getElementsByClassName("class");
-// element.setAttribute("style", "color: red;");
+const element = document.getElementsByClassName("class");
+//! remember that getElementsByClassName() returns a collection of elements, not a single element. use querySelector() instead for a single element.
+element.setAttribute("style", "color: red;");
 //! will not work because setAttribute() is used to set the attribute to a particular element, not on a collection of elements.
 
-// function changeColor(selector) {
-//   const elements = document.querySelectorAll(selector);
-//!   note: querySelectorAll() returns a collection of elements, not a single element.
-//   elements.forEach((element) => {
-//     element.style.color = "red";
-//   });
-//?   forEach will loop through the nodeList and change the color of each element.
-//?   also we can access attributes of each element using dot notation.
-// }
-// changeColor(".class"); x2
-// changeColor("#id"); x1
-// changeColor("h1"); x3
+function changeColor(selector) {
+  const elements = document.querySelectorAll(selector);
+  !(
+    //! note: querySelectorAll() returns a collection of elements, not a single element.
+    elements.forEach((element) => {
+      element.style.color = "red";
+    })
+  );
+  //?   forEach will loop through the nodeList and change the color of each element.
+  //?   also we can access attributes of each element using dot notation.
+}
+changeColor(".class"); // 2 elements
+changeColor("#id"); // 1 element
+changeColor("h1"); // 3 elements
 
 //* document.querySelector("selector").remove();
 // - removes the first element in the document that matches the specified CSS selector (e.g., ".class" or "#id") / html element (e.g., "div" or "h1").
@@ -118,12 +121,12 @@ document.body.appendChild(heading); // adds the heading to the body
 //* DOM EVENTS
 //* ===========================================
 
-//* EVENT HANDLERS
+//* EVENT HANDLERS:
 
-// const button = document.getElementById("myButton");
-// button.addEventListener("click", function () {
-//   console.log("Button clicked!");
-// });
+const button = document.getElementById("Button-1");
+button.addEventListener("click", function () {
+  console.log("Button clicked!");
+});
 
 //? addEventListener() is a method that allows you to add event listeners to elements in the DOM.
 //? The first argument is the event type (e.g., "click"), and the second argument is the event handler function.
@@ -131,3 +134,87 @@ document.body.appendChild(heading); // adds the heading to the body
 //? The event handler function should only be called when the event occurs e.g., when click is triggered.
 //? The second argument could be a normal function or an arrow function or you can define the function elsewhere and use the function name as the second argument.
 //? Most used event listeners are: click, mouseover, mouseout, keydown, keyup, change, submit, etc.
+
+//* drag events:
+//? html5 provides the drag and drop api which is used to track the element being dragged and dropped.
+//? It also tracks the position of the element being dragged.
+//? The drag-and-drop functionality requires multiple events to be handled simultaneously like dragstart, drag, dragend, dragover and drop.
+
+//* EVENT OBJECT:
+
+const button1 = document.getElementById("Button-2");
+button1.addEventListener("click", function (event) {
+  console.log("Event Object:", event);
+  console.log("Event Type:", event.type);
+  console.log("Event Target:", event.target);
+  console.log("Event Current Target:", event.currentTarget);
+  console.log("Key Pressed:", event.key);
+});
+
+//? the event object is a special object that is passed to the event handler function,
+//? which contains information about the event that was triggered.
+//? The event object has properties like type, target, currentTarget, key, etc.
+//? event.type returns the type of event that was triggered (e.g., "click").
+//? event.target returns the element that triggered the event (e.g., the button).
+//? event.currentTarget returns the element that is currently handling the event (e.g., the button).
+//? event.key returns the key that was pressed (e.g., "Enter").
+
+//* EVENT PROPAGATION OR BUBBLING:
+
+//? Event propagation or bubbling is a concept in JavaScript where an event is propagated from the element that triggered it to its parent elements.
+//? When an event occurs on an element, it first runs the event handlers on that element, then on its parent, then on its grandparent, and so on up to the document root.
+//? This creates a propagation path from the innermost element to the outermost container.
+
+document
+  .getElementById("grandparent")
+  .addEventListener("click", () => console.log("Grandparent clicked"));
+document
+  .getElementById("parent")
+  .addEventListener("click", () => console.log("Parent clicked"));
+document
+  .getElementById("child")
+  .addEventListener("click", () => console.log("Child clicked"));
+//? When the child is clicked, the output will be:
+//? "Child clicked" → "Parent clicked" → "Grandparent clicked"
+
+//? Event bubbling enables "event delegation", where you attach a single event listener to a parent element to handle events from multiple child elements.
+//? This is especially useful for dynamic content or when you have many similar elements.
+
+//? Example: Handling clicks on all list items with one listener
+document.getElementById("list").addEventListener("click", (event) => {
+  if (event.target.tagName === "LI") {
+    console.log("List item clicked:", event.target.textContent);
+  }
+});
+
+//? We can also reverse the bubbling process by passing a third argument to "addEventListener()", which is a boolean value "true".
+//? By default it is false, which leads to bubbling outwards while true leads to bubbling inwards.
+
+document
+  .getElementById("grandparent")
+  .addEventListener("click", () => console.log("Grandparent clicked"), true);
+document
+  .getElementById("parent")
+  .addEventListener("click", () => console.log("Parent clicked"), true);
+document
+  .getElementById("child")
+  .addEventListener("click", () => console.log("Child clicked"), true);
+
+//? When the child is clicked, the output will be:
+//? "Grandparent clicked" → "Parent clicked" → "Child clicked"
+
+//? Event bubbling can cause unintended behavior when you only want to handle events on specific elements.
+//? For example, clicking a child element might trigger handlers on parent elements that you didn't intend to activate.
+//? This can be prevented using "event.stopPropagation()" to stop the bubbling process.
+
+//? Example to stop bubbling:
+document.getElementById("child").addEventListener("click", (event) => {
+  event.stopPropagation(); // Prevents the event from bubbling up
+  console.log("Only child handler will run");
+});
+
+//? Event Propagation is the broader term that describes the complete journey of an event through the DOM tree. It has three phases:
+
+//? 1. Capturing Phase - The event travels from the document root down to the target element
+//? 2. Target Phase - The event reaches the target element
+//? 3. Bubbling Phase - The event travels back up from the target element to the document root
